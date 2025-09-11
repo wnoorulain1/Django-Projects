@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Shabdkosh</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; }
+    input { padding: 0.5rem; font-size: 1rem; width: 70%; }
+    button { padding: 0.5rem 1rem; font-size: 1rem; }
+    .result { margin-top: 2rem; }
+    .word { font-weight: bold; font-size: 1.5rem; }
+    .definition { margin: 0.5rem 0; }
+    .examples { color: #555; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>📖 Shabdkosh</h1>
+
+  <form onsubmit="lookup(); return false;">
+    <input type="text" id="word" placeholder="Enter a word" required>
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="result" class="result"></div>
+
+  <script>
+    async function lookup() {
+      let w = document.getElementById("word").value.trim();
+      if (!w) return;
+      let res = await fetch("/" + w + "/");
+      let data = await res.json();
+
+      let out = "";
+      if (data.meanings && Array.isArray(data.meanings)) {
+        out += `<div class="word">${data.word}</div>`;
+        data.meanings.forEach(m => {
+          out += `<div class="definition">• ${m.definition} <span class="examples">${m.examples.join(", ")}</span></div>`;
+        });
+      } else {
+        out = `<p>No meaning found.</p>`;
+      }
+      document.getElementById("result").innerHTML = out;
+    }
+  </script>
+</body>
+</html>
+
